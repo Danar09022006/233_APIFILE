@@ -24,3 +24,34 @@ async function getAll(req, res) {
     res.status(500).json({ error: "Internal server error" });
   }
 }
+
+async function create(req, res) {
+  try {
+    const { judul, penulisId, genreIds } = req.body;
+    const penulis = await Penulis.findByPk(penulisId);
+    if (!penulis) {
+        return res.status(404).json({ error: "Penulis not found" });
+    }
+    const komik = await Komik.create({ judul, sinopsis, tahun_terbit, gambar, penulis_id: penulisId });
+    if (genreIds && genreIds.length > 0) {
+        const genres = await Genre.findAll({
+            where: { id: genreIds }
+        });
+        await komik.setGenres(genres);
+    }
+
+    const result = await Komik.findByPk(komik.id, {
+        include: [
+            {
+                model: Penulis,
+                as: "penulis",
+            },
+            {
+                model: Genre,
+                as: "genre",
+                through: { attributes: [] },
+            },
+        ],
+    });
+            }
+            
