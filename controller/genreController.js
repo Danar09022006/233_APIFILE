@@ -66,3 +66,29 @@ async function update(req, res) {
     }
 }
 
+async function remove(req, res) {
+    try {
+        const { id } = req.params;
+        const genre = await Genre.findByPk(id);
+
+        if (!genre) {
+            return res.status(404).json({ error: "Genre not found" });
+        }
+
+        await genre.destroy();
+
+        return res.status(200).json({
+            message: "Genre removed successfully"
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+}
+
+module.exports = {
+    getAll,
+    create,
+    update,
+    remove
+};
