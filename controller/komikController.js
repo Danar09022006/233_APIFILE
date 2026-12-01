@@ -53,5 +53,13 @@ async function create(req, res) {
             },
         ],
     });
-            }
             
+    return res.status(201).json({
+        message: "Komik created successfully",
+        data: result,
+    });
+  } catch (error) {
+    console.error("Error creating komik:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+    }
