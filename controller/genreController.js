@@ -39,3 +39,30 @@ async function create(req, res) {
         return res.status(500).json({ error: "Internal server error" });
     }
 }
+
+async function update(req, res) {
+    try {
+        const { id } = req.params;
+        const { nama, deskripsi } = req.body;
+
+        const genre = await Genre.findByPk(id);
+
+        if (!genre) {
+            return res.status(404).json({ error: "Genre not found" });
+        }
+
+        await genre.update({
+            nama,
+            deskripsi
+        });
+
+        return res.status(200).json({
+            message: "Genre updated successfully",
+            data: genre
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Internal server error" });
+    }
+}
+
