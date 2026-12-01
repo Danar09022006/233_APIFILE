@@ -63,3 +63,40 @@ async function create(req, res) {
     res.status(500).json({ error: "Internal server error" });
   }
     }
+
+    async function update(req, res) {
+        try {
+            const { id } = req.params;
+            const { judul, sinopsis, tahun_terbit, penulis_id, genre_ids } = req.body;
+
+            const komik = await Komik.findByPk(id);
+            if (!komik) {
+                return res.status(404).json({ error: "Komik not found" });
+            }
+
+            await komik.update({ judul, sinopsis, tahun_terbit, penulis_id });
+
+            if (genre_ids) {
+                const genres = await Genre.findAll({
+                    where: { id: genre_ids }
+                });
+                await komik.setGenres(genres);
+            }
+
+            const result = await Komik.findByPk(komik.id, {
+                include: [
+                    {model: Penulis, as: "penulis"},
+                    {model: Genre, as: "genre", through: { attributes: [] }},
+                ],
+            });
+            
+            return res.json({
+                message: "Komik updated successfully",
+                data: result,
+            });
+        } catch (error) {
+            console.error("Error updating komik:", error);
+            res.status(500).json({ error: "Internal server error" });
+        }
+    }
+    
