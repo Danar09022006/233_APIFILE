@@ -99,4 +99,27 @@ async function create(req, res) {
             res.status(500).json({ error: "Internal server error" });
         }
     }
-    
+
+    async function remove(req, res) {
+        try {
+            const { id } = req.params;
+
+            const komik = await Komik.findByPk(id);
+            if (!komik) {
+                return res.status(404).json({ error: "Komik not found" });
+            }
+
+            await komik.destroy();
+            return res.json({ message: "Komik deleted successfully" });
+        } catch (error) {
+            console.error("Error deleting komik:", error);
+            res.status(500).json({ error: "Internal server error" });
+        }
+    }
+
+module.exports = {
+    getAll,
+    create,
+    update,
+    remove,
+};
